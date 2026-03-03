@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Engineering Agent Team - Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { margin: 20px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+        .loading { color: blue; }
+        button { margin: 5px; padding: 8px 16px; }
+    </style>
+</head>
+<body>
+    <h1>Engineering Agent Team Connection Test</h1>
+
+    <div class="test">
+        <h3>1. Backend Health Check</h3>
+        <button onclick="testBackend()">Test Backend</button>
+        <div id="backend-result"></div>
+    </div>
+
+    <div class="test">
+        <h3>2. WebSocket Connection Test</h3>
+        <button onclick="testWebSocket()">Test WebSocket</button>
+        <div id="websocket-result"></div>
+    </div>
+
+    <div class="test">
+        <h3>3. API Endpoints Test</h3>
+        <button onclick="testApiEndpoints()">Test API</button>
+        <div id="api-result"></div>
+    </div>
+
+    <div class="test">
+        <h3>4. Frontend Console</h3>
+        <div id="console" style="background: #f0f0f0; padding: 10px; height: 200px; overflow: auto;"></div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const consoleDiv = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'red' : type === 'success' ? 'green' : 'black';
+            consoleDiv.innerHTML += `<div style="color:${color}">[${timestamp}] ${message}</div>`;
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+        async function testBackend() {
+            log('Testing backend connection...');
+            const resultDiv = document.getElementById('backend-result');
+            resultDiv.innerHTML = '<span class="loading">Testing...</span>';
+
+            try {
+                const response = await fetch('http://localhost:8000/health');
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `<span class="success">✓ Backend is running: ${JSON.stringify(data)}</span>`;
+                    log('Backend connection successful');
+                } else {
+                    resultDiv.innerHTML = `<span class="error">✗ Backend error: HTTP ${response.status}</span>`;
+                    log(`Backend error: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">✗ Backend connection failed: ${error}</span>`;
+                log(`Backend connection failed: ${error}`, 'error');
+            }
+        }
+
+        function testWebSocket() {
+            log('Testing WebSocket connection...');
+            const resultDiv = document.getElementById('websocket-result');
+            resultDiv.innerHTML = '<span class="loading">Connecting...</span>';
+
+            // Try both direct and proxied WebSocket URLs
+            const urls = [
+                'ws://localhost:8000/ws/test',
+                'ws://localhost:3000/ws/test'
+            ];
+
+            let connected = false;
+
+            for (const url of urls) {
+                try {
+                    log(`Trying WebSocket: ${url}`);
+                    const ws = new WebSocket(url);
+
+                    ws.onopen = function() {
+                        log(`WebSocket connected to ${url}`, 'success');
+                        resultDiv.innerHTML = `<span class="success">✓ WebSocket connected: ${url}</span>`;
+                        ws.send(JSON.stringify({type: 'ping'}));
+                    };
+
+                    ws.onmessage = function(event) {
+                        log(`WebSocket message: ${event.data}`, 'success');
+                        ws.close();
+                    };
+
+                    ws.onerror = function(error) {
+                        log(`WebSocket error (${url}): ${error}`, 'error');
+                    };
+
+                    ws.onclose = function() {
+                        log(`WebSocket closed (${url})`);
+                    };
+
+                    // Set timeout
+                    setTimeout(() => {
+                        if (ws.readyState !== WebSocket.OPEN) {
+                            log(`WebSocket timeout (${url})`, 'error');
+                            ws.close();
+                        }
+                    }, 5000);
+
+                    break; // Stop after first successful attempt
+
+                } catch (error) {
+                    log(`WebSocket error (${url}): ${error}`, 'error');
+                }
+            }
+
+            setTimeout(() => {
+                if (!connected) {
+                    resultDiv.innerHTML = '<span class="error">✗ WebSocket connection failed</span>';
+                }
+            }, 6000);
+        }
+
+        async function testApiEndpoints() {
+            log('Testing API endpoints...');
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<span class="loading">Testing API endpoints...</span>';
+
+            const endpoints = [
+                {url: 'http://localhost:8000/', name: 'Root'},
+                {url: 'http://localhost:8000/api/projects', name: 'Projects API'},
+                {url: 'http://localhost:8000/docs', name: 'API Docs'},
+                {url: 'http://localhost:3000/api/health', name: 'Proxied Health'}
+            ];
+
+            let results = [];
+
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(endpoint.url);
+                    results.push(`${endpoint.name}: HTTP ${response.status}`);
+                    log(`${endpoint.name}: HTTP ${response.status}`, response.ok ? 'success' : 'error');
+                } catch (error) {
+                    results.push(`${endpoint.name}: Failed (${error.message})`);
+                    log(`${endpoint.name}: Failed - ${error.message}`, 'error');
+                }
+            }
+
+            resultDiv.innerHTML = `<span>API Results:<br>${results.join('<br>')}</span>`;
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            log('Page loaded. Running initial tests...');
+            setTimeout(() => {
+                testBackend();
+                setTimeout(testWebSocket, 1000);
+                setTimeout(testApiEndpoints, 2000);
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

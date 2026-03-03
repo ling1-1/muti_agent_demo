@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇小游戏</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-snake"></i> 贪吃蛇小游戏</h1>
+            <p class="subtitle">一天内完成的经典游戏</p>
+        </header>
+        
+        <main>
+            <div class="game-area">
+                <div class="game-info">
+                    <div class="score-board">
+                        <div class="score">
+                            <i class="fas fa-star"></i>
+                            <span>分数: <span id="score">0</span></span>
+                        </div>
+                        <div class="high-score">
+                            <i class="fas fa-trophy"></i>
+                            <span>最高分: <span id="high-score">0</span></span>
+                        </div>
+                        <div class="length">
+                            <i class="fas fa-ruler-vertical"></i>
+                            <span>长度: <span id="length">3</span></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="game-canvas" width="400" height="400"></canvas>
+                    
+                    <div id="game-over" class="game-over hidden">
+                        <h2><i class="fas fa-skull-crossbones"></i> 游戏结束!</h2>
+                        <p>最终分数: <span id="final-score">0</span></p>
+                        <button id="play-again-btn" class="btn btn-primary">
+                            <i class="fas fa-redo"></i> 再玩一次
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="game-controls">
+                    <button id="start-btn" class="btn btn-primary">
+                        <i class="fas fa-play"></i> 开始游戏
+                    </button>
+                    <button id="pause-btn" class="btn btn-secondary">
+                        <i class="fas fa-pause"></i> 暂停
+                    </button>
+                    <button id="restart-btn" class="btn btn-warning">
+                        <i class="fas fa-redo"></i> 重新开始
+                    </button>
+                </div>
+                
+                <div class="instructions">
+                    <h3><i class="fas fa-info-circle"></i> 操作说明</h3>
+                    <div class="keys">
+                        <div class="key"><i class="fas fa-arrow-up"></i> 向上</div>
+                        <div class="key"><i class="fas fa-arrow-down"></i> 向下</div>
+                        <div class="key"><i class="fas fa-arrow-left"></i> 向左</div>
+                        <div class="key"><i class="fas fa-arrow-right"></i> 向右</div>
+                        <div class="key"><i class="fas fa-space-bar"></i> 暂停/继续</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>贪吃蛇小游戏 &copy; 2023 | 测试8项目 - 一天内完成</p>
+        </footer>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(grep -n \"class.*Statistic\\\\|agent_execution\\\\|execution_count\" src/models/*.py)"
+    ]
+  }
+}
